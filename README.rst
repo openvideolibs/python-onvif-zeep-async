@@ -83,6 +83,7 @@ arguments that change how it authenticates and reaches the device::
         no_cache=False,             # disable the on-disk WSDL cache
         adjust_time=False,          # tolerate cameras with a wrong clock
         nat_override=False,         # rewrite device-advertised URLs (see below)
+        device_service_path='/onvif/device_service',  # see below
     )
 
 * ``encrypt`` (default ``True``) — send the WS-Security ``UsernameToken`` as a
@@ -101,6 +102,10 @@ arguments that change how it authenticates and reaches the device::
   host:port you passed to the constructor. Required for cameras behind NAT,
   which advertise their unreachable LAN address. Assumes a single port-forward
   to the device; RTSP stream URIs from ``GetStreamUri`` are not rewritten.
+* ``device_service_path`` (default ``/onvif/device_service``) — the path of the
+  device management service. Most devices serve it at the default path, but
+  some serve several ONVIF devices on one host and port and identify them by
+  path. Pass the path of the XAddr that WS-Discovery returned for the device.
 
 Get information from your camera
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

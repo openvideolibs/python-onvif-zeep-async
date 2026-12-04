@@ -55,6 +55,10 @@ _SENTINEL = object()
 # package (onvif/wsdl); historically this was off by one level and pointed at a
 # directory that did not exist, which silently forced every caller to override.
 _WSDL_PATH = str(Path(__file__).parent / "wsdl")
+
+# Onvif "fixed" service path, can be overridden by ws-discovery xaddrs in some environments
+_DEFAULT_DEVICE_SERVICE_PATH = "/onvif/device_service"
+
 # Names of regular files in each wsdl_dir, populated lazily off the event loop
 # on first use so the directory scan stays out of the asyncio path. None means
 # the cache could not be built and callers should fall back to path_isfile.
@@ -545,6 +549,7 @@ class ONVIFCamera:
         no_cache=False,
         adjust_time=False,
         nat_override: bool = False,
+        device_service_path: str = _DEFAULT_DEVICE_SERVICE_PATH,
     ) -> None:
         os.environ.pop("http_proxy", None)
         os.environ.pop("https_proxy", None)
@@ -567,6 +572,7 @@ class ONVIFCamera:
         # RTSP stream URIs (GetStreamUri on the media service) are not covered;
         # a NAT caller fetching the stream URI still gets the LAN address.
         self.nat_override = nat_override
+        self.device_service_path = device_service_path
         self.dt_diff = None
         self.xaddrs = {}
         self._has_broken_relative_timestamps: bool = False
@@ -987,7 +993,7 @@ class ONVIFCamera:
             msg = f"No such file: {wsdlpath}"
             raise ONVIFError(msg)
 
-        # XAddr for devicemgmt is fixed:
+        # The devicemgmt XAddr is the entry point, so it can't be looked up:
         if name == "devicemgmt":
             if self.host.startswith(("http://", "https://")):
                 base = self.host
@@ -995,7 +1001,7 @@ class ONVIFCamera:
                 # Bracket bare IPv6 literals so the ":port" suffix below does
                 # not collide with the address colons (urlparse would reject it).
                 base = f"http://{bracket_host(self.host)}"
-            xaddr = f"{base}:{self.port}/onvif/device_service"
+            xaddr = f"{base}:{self.port}{self.device_service_path}"
             return xaddr, wsdlpath, binding_name
 
         # Get other XAddr
