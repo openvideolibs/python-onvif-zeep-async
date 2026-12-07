@@ -342,6 +342,7 @@ def _make_bare_camera() -> ONVIFCamera:
     cam = ONVIFCamera.__new__(ONVIFCamera)
     cam.host = "1.2.3.4"
     cam.port = 80
+    cam.device_service_path = onvif.client._DEFAULT_DEVICE_SERVICE_PATH
     cam.wsdl_dir = _REAL_WSDL_DIR
     cam.xaddrs = {}
     cam.dt_diff = None
@@ -546,6 +547,15 @@ def test_get_definition_devicemgmt_scheme_host_xaddr() -> None:
     cam.host = "https://1.2.3.4"
     xaddr, _wsdlpath, _binding_name = cam.get_definition("devicemgmt")
     assert xaddr == "https://1.2.3.4:80/onvif/device_service"
+
+
+def test_get_definition_devicemgmt_custom_path() -> None:
+    """device_service_path selects one of several devices behind one port."""
+    cam = _make_bare_camera()
+    cam.host = "1.2.3.4"
+    cam.device_service_path = "/onvif/cam1/device_service"
+    xaddr, _wsdlpath, _binding_name = cam.get_definition("devicemgmt")
+    assert xaddr == "http://1.2.3.4:80/onvif/cam1/device_service"
 
 
 def test_get_definition_with_port_type() -> None:
