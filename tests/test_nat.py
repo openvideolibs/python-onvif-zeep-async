@@ -18,7 +18,7 @@ MEDIA_NS = "http://www.onvif.org/ver10/media/wsdl"
 
 
 def test_replace_host_port_preserves_scheme_unless_overridden() -> None:
-    """Pure netloc replacer keeps URL scheme; explicit scheme wins."""
+    """Pure netloc replacer keeps the URL scheme. An explicit scheme wins."""
     assert (
         replace_host_port(
             "http://192.168.1.10/onvif/media",
