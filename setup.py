@@ -14,7 +14,7 @@ with Path("README.rst").open(encoding="utf-8") as readme_file:
 requires = [
     "aiohttp>=3.12.9",
     "httpx>=0.19.0,<1.0.0",
-    "zeep[async]>=4.2.1,<5.0.0",
+    "zeep[async]>=4.2.1,<6.0.0",
     "ciso8601>=2.1.3",
     "yarl>=1.10.0",
 ]
