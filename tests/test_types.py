@@ -41,6 +41,38 @@ async def test_parse_invalid_dt(caplog: pytest.LogCaptureFixture) -> None:
     assert "ValueError" not in caplog.text
 
 
+@pytest.mark.asyncio
+async def test_get_capabilities_media2_before_ptz() -> None:
+    """Media2 before PTZ must not hide PTZ capabilities (issue #316)."""
+    xml = b"""<?xml version="1.0" encoding="UTF-8"?>
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://www.w3.org/2003/05/soap-envelope" xmlns:tds="http://www.onvif.org/ver10/device/wsdl" xmlns:tt="http://www.onvif.org/ver10/schema">
+<SOAP-ENV:Body>
+<tds:GetCapabilitiesResponse>
+<tds:Capabilities>
+<tt:Media>
+<tt:XAddr>http://example.com/media</tt:XAddr>
+<tt:StreamingCapabilities/>
+</tt:Media>
+<tt:Media2>
+<tt:XAddr>http://example.com/media2</tt:XAddr>
+<tt:StreamingCapabilities/>
+</tt:Media2>
+<tt:PTZ>
+<tt:XAddr>http://example.com/ptz</tt:XAddr>
+</tt:PTZ>
+</tds:Capabilities>
+</tds:GetCapabilitiesResponse>
+</SOAP-ENV:Body>
+</SOAP-ENV:Envelope>"""
+    device = ONVIFCamera("127.0.0.1", 80, "user", "pass", wsdl_dir=_WSDL_PATH)
+    service = await device.create_devicemgmt_service()
+    operation = service.document.bindings[service.binding_name].get("GetCapabilities")
+    envelope = parse_xml(xml, ASYNC_TRANSPORT, settings=DEFAULT_SETTINGS)
+    result = operation.process_reply(envelope)
+    assert result.Media.XAddr == "http://example.com/media"
+    assert result.PTZ.XAddr == "http://example.com/ptz"
+
+
 def test_parse_invalid_datetime() -> None:
     with pytest.raises(ValueError, match="Invalid character while parsing year"):
         FastDateTime().pythonvalue("aaaa-aa-aaTaa:aa:aaZ")

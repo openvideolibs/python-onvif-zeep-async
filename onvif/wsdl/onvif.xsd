@@ -2497,6 +2497,11 @@ decoding .A decoder shall decode every data it receives (according to its capabi
 					<xs:documentation>Media capabilities</xs:documentation>
 				</xs:annotation>
 			</xs:element>
+			<xs:element name="Media2" type="tt:MediaCapabilities" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Media2 capabilities</xs:documentation>
+				</xs:annotation>
+			</xs:element>
 			<xs:element name="PTZ" type="tt:PTZCapabilities" minOccurs="0">
 				<xs:annotation>
 					<xs:documentation>PTZ capabilities</xs:documentation>
